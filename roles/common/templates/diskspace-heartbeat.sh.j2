@@ -1,0 +1,18 @@
+#!/bin/bash
+# Pings Better Stack while every local disk has at least {{ common_diskspace_min_free_mb }} MB free,
+# and reports a failure right away when one has less.
+set -euo pipefail
+
+URL="https://uptime.betterstack.com/api/v1/heartbeat/{{ common_diskspace_heartbeat }}"
+LIMIT_KB=$(( {{ common_diskspace_min_free_mb }} * 1024 ))
+
+LOW=$(df -P -k -l -x tmpfs -x devtmpfs -x squashfs -x overlay -x efivarfs -x vfat \
+  | awk -v limit="$LIMIT_KB" 'NR > 1 && $4 < limit { printf "%s has %d MB free\n", $6, $4 / 1024 }')
+
+if [ -n "$LOW" ]; then
+  echo "$LOW"
+  curl -fsS -m 30 -d "$LOW" "$URL/fail" > /dev/null
+  exit 1
+fi
+
+curl -fsS -m 30 "$URL" > /dev/null

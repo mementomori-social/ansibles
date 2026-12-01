@@ -395,7 +395,6 @@
     - flush-dead-jobs.rb
     - refetch-preview-cards.sh
     - check-db.sh
-    - check-diskspace.sh
     - check-elasticsearch.sh
     - check-sidekiq.sh
     - check-streaming.sh
@@ -503,6 +502,26 @@
     validate: systemd-analyze verify %s
   loop: "{{ mastodon_systemd_files }}"
   notify: Reload systemd
+
+# Replaced by the common role's diskspace-heartbeat, which checks every disk.
+- name: Stop the old disk space check
+  ansible.builtin.systemd_service:
+    name: mastodon-check@diskspace.timer
+    state: stopped
+    enabled: false
+  failed_when: false
+  when: not skip_in_tests
+  tags: diskspace
+
+- name: Remove the old disk space check
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/systemd/system/mastodon-check@diskspace.timer
+    - "{{ mastodon_home }}/bin/check-diskspace.sh"
+  notify: Reload systemd
+  tags: diskspace
 
 - name: Deploy systemd sidekiq templated files
   ansible.builtin.template:

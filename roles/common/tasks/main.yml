@@ -136,3 +136,39 @@
               route-metric: {{ private_route_metric }}
   when: has_public_iface | default(false) and private_iface is defined
   notify: Apply netplan
+
+# The old mastodon check pinged once per healthy disk, so a full root disk
+# next to a roomy /data never alarmed (1.12.2026).
+- name: Deploy disk space heartbeat script
+  ansible.builtin.template:
+    src: diskspace-heartbeat.sh.j2
+    dest: /usr/local/bin/diskspace-heartbeat.sh
+    owner: root
+    group: root
+    mode: '0700'
+  when: common_diskspace_heartbeat | length > 0
+  tags: diskspace
+
+- name: Deploy disk space heartbeat units
+  ansible.builtin.template:
+    src: "diskspace-heartbeat.{{ item }}.j2"
+    dest: "/etc/systemd/system/diskspace-heartbeat.{{ item }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - service
+    - timer
+  when: common_diskspace_heartbeat | length > 0
+  tags: diskspace
+
+- name: Enable disk space heartbeat timer
+  ansible.builtin.systemd_service:
+    name: diskspace-heartbeat.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+  when:
+    - common_diskspace_heartbeat | length > 0
+    - not skip_in_tests | default(false) | bool
+  tags: diskspace

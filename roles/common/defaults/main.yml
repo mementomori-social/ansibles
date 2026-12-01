@@ -4,3 +4,8 @@
 # below, so a public interface's default route always wins.
 private_net_prefix: "10.222.222."
 private_route_metric: 200
+
+# Every local disk needs this much free, or the heartbeat reports a failure.
+common_diskspace_min_free_mb: 1024
+# Better Stack heartbeat token for this host. Empty skips the check.
+common_diskspace_heartbeat: "{{ (vault_diskspace_heartbeats | default({}))[inventory_hostname] | default('') }}"

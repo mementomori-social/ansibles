@@ -1,6 +1,7 @@
-### 1.8.3: 2026-12-01
+### 1.9.0: 2026-12-01
 
 * Move nginx logs to the data disk
+* Add disk space heartbeat to every host
 
 ### 1.8.2: 2026-11-22
 

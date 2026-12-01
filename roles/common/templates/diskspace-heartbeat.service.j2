@@ -1,0 +1,7 @@
+[Unit]
+Description=Disk space heartbeat
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/diskspace-heartbeat.sh

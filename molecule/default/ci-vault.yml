@@ -18,7 +18,6 @@ vault_mastodon_active_record_encryption_primary_key: "ci-mastodon-active-record-
 vault_mastodon_aws_access_key_id: "ci-mastodon-aws-access-key-id"
 vault_mastodon_aws_secret_access_key: "ci-mastodon-aws-secret-access-key"
 vault_mastodon_betterstack_db: "ci-mastodon-betterstack-db"
-vault_mastodon_betterstack_diskspace: "ci-mastodon-betterstack-diskspace"
 vault_mastodon_betterstack_elastic: "ci-mastodon-betterstack-elastic"
 vault_mastodon_betterstack_sidekick: "ci-mastodon-betterstack-sidekick"
 vault_mastodon_betterstack_streaming: "ci-mastodon-betterstack-streaming"
