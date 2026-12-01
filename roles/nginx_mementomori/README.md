@@ -26,9 +26,6 @@ New files installed:
   `$upstream_cache_status` and timings for non-cache-hit requests.
 - `/etc/logrotate.d/nginx-diagnostic` — daily rotation for `diag.jsonl`,
   which the stock nginx `*.log` rule does not match.
-- `/etc/fstab` bind mount of `nginx_mementomori_log_dir` (default
-  `/data/log/nginx`) over `/var/log/nginx`, so access logs (about 4 GB a day)
-  live on the data disk. Set it to `""` to keep them on the root disk.
 - `/etc/nginx/conf.d/static-asset-ratelimit.conf` — `staticassets` limit_req
   zone used to opt static asset locations out of the `flood` rate limit.
 - `/etc/nginx/snippets/stub-status.conf` — `/stub_status` location for

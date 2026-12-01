@@ -9,9 +9,6 @@ nginx_disable_all: false
 
 nginx_mementomori_mastodon_home: /data/mastodon
 
-# Bind mounted over /var/log/nginx. Empty keeps the logs on the root disk.
-nginx_mementomori_log_dir: /data/log/nginx
-
 #
 # nginx-ultimate-bad-bot-blocker (tasks/install-bot-blocker.yml)
 # https://github.com/mitchellkrogza/nginx-ultimate-bad-bot-blocker

@@ -111,32 +111,6 @@
     group: root
     mode: '0644'
 
-# A day of access.log is about 4 GB and filled the 20 GB root disk on 1.12.2026.
-- name: Create nginx log directory on the data disk
-  ansible.builtin.file:
-    path: "{{ nginx_mementomori_log_dir }}"
-    state: directory
-    owner: root
-    group: adm
-    mode: '0755'
-  when:
-    - nginx_mementomori_log_dir | length > 0
-    - not skip_in_tests | default(false) | bool
-  tags: nginx_logs
-
-- name: Bind mount nginx logs from the data disk
-  ansible.posix.mount:
-    src: "{{ nginx_mementomori_log_dir }}"
-    path: /var/log/nginx
-    fstype: none
-    opts: bind,x-systemd.requires-mounts-for={{ nginx_mementomori_log_dir }}
-    state: mounted
-  when:
-    - nginx_mementomori_log_dir | length > 0
-    - not skip_in_tests | default(false) | bool
-  tags: nginx_logs
-  notify: Reopen nginx logs
-
 - name: Install static asset rate limit zone
   ansible.builtin.copy:
     src: static-asset-ratelimit.conf

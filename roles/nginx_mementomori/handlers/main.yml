@@ -31,9 +31,3 @@
 - name: Reload systemd
   ansible.builtin.systemd_service:
     daemon_reload: true
-
-- name: Reopen nginx logs
-  ansible.builtin.command: nginx -s reopen
-  changed_when: true
-  when:
-    - not nginx_disable_all

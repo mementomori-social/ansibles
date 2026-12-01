@@ -133,6 +133,51 @@
     state: mounted
   when: not skip_in_tests
 
+# A day of nginx access.log is about 4 GB and filled the 20 GB root disk on
+# 1.12.2026, so the logs live on the data disk. This runs after the nginx role,
+# hence the existing logs are moved over before the bind mount hides them.
+- name: Check whether nginx logs are on the data disk
+  ansible.builtin.command: findmnt -n /var/log/nginx
+  register: mastodon_nginx_log_mount
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: not skip_in_tests
+  tags: nginx_logs
+
+- name: Move existing nginx logs to the data disk
+  ansible.builtin.shell: |
+    set -e
+    install -d -o root -g adm -m 0755 {{ mastodon_nginx_log_dir }}
+    if [ -d /var/log/nginx ]; then
+      cp -a /var/log/nginx/. {{ mastodon_nginx_log_dir }}/
+      find /var/log/nginx -mindepth 1 -maxdepth 1 -type f -delete
+    fi
+  changed_when: true
+  when:
+    - not skip_in_tests
+    - mastodon_nginx_log_mount.rc != 0
+  tags: nginx_logs
+
+- name: Bind mount nginx logs from the data disk
+  ansible.posix.mount:
+    src: "{{ mastodon_nginx_log_dir }}"
+    path: /var/log/nginx
+    fstype: none
+    opts: bind,x-systemd.requires-mounts-for={{ mastodon_nginx_log_dir }}
+    state: mounted
+  register: mastodon_nginx_log_bind
+  when: not skip_in_tests
+  tags: nginx_logs
+
+- name: Reopen nginx logs on the data disk
+  ansible.builtin.shell: '[ ! -s /run/nginx.pid ] || kill -USR1 "$(cat /run/nginx.pid)"'
+  changed_when: true
+  when:
+    - not skip_in_tests
+    - mastodon_nginx_log_bind is changed
+  tags: nginx_logs
+
 - name: Ensure mastodon group
   ansible.builtin.group:
     name: mastodon

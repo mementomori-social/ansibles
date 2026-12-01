@@ -16,6 +16,7 @@ mastodon_sysctl_tunables:
   net.ipv4.tcp_keepalive_probes: 5
   fs.file-max: 2097152
 mastodon_data_mountpoint: /data
+mastodon_nginx_log_dir: "{{ mastodon_data_mountpoint }}/log/nginx"
 mastodon_mount_fs_type: ext4
 mastodon_mount_opts: defaults
 mastodon_home: "{{ mastodon_data_mountpoint }}/mastodon"
