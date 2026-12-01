@@ -1,3 +1,7 @@
+### 1.8.3: 2026-12-01
+
+* Move nginx logs to the data disk
+
 ### 1.8.2: 2026-11-22
 
 * Fix diagnostic log reopening after rotation
