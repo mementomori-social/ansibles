@@ -14,6 +14,6 @@ echo "--- $(date -Is) starting, ruby $(ruby --version | cut -d' ' -f2) ---"
 cd {{ mastodon_home }}/live
 
 # https://github.com/VyrCossont/mastodon/pull/8
-bundle exec bin/tootctl search deploy --concurrency 16 --batch_size 4096
+bundle exec bin/tootctl search deploy --concurrency 4 --batch_size 1024
 
 echo "--- $(date -Is) done ---"

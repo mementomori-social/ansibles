@@ -1,3 +1,7 @@
+### 1.9.1: 2026-12-13
+
+* Lower search index rebuild concurrency
+
 ### 1.9.0: 2026-12-01
 
 * Move nginx logs to the data disk
